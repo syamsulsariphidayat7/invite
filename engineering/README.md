@@ -5,7 +5,7 @@
 ## Setup dev
 
 1. Prasyarat: Node LTS + pnpm, Supabase CLI, akun Supabase lokal (Docker via `supabase start`).
-2. Salin `.env.example` menjadi `.env.local` dan isi nilainya (daftar lengkap: [env-vars.md](env-vars.md)). Tidak ada secret asli yang boleh masuk repo.
+2. Salin `.env.example` menjadi `.env` dan isi nilainya (daftar lengkap: [env-vars.md](env-vars.md)). Tidak ada secret asli yang boleh masuk repo.
 3. Jalankan database lokal: `supabase start`, lalu `supabase db reset` — perintah ini menjalankan migration `0001_core_schema.sql`, `0002_rls.sql`, `0003_seed_config.sql` dan seed secara berurutan (PLAN.md Bagian 14.1).
 4. Jalankan aplikasi: `pnpm install && pnpm dev`.
 5. Verifikasi sebelum commit: `pnpm lint`, `pnpm check`, `pnpm test` (lihat [testing-strategy.md](testing-strategy.md)).

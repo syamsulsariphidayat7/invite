@@ -32,3 +32,14 @@ select count(*) = 0 as rate_limit_tanpa_policy_publik
 from pg_policies
 where tablename = 'rate_limit_hits'
   and ('anon' = any(roles) or 'authenticated' = any(roles));
+
+-- 6) Setelah T2 (migration 0004): tabel undangan tidak punya policy untuk
+--    anon sama sekali — halaman publik membaca lewat service role.
+select count(*) = 0 as undangan_tanpa_policy_anon
+from pg_policies
+where tablename = 'undangan' and 'anon' = any(roles);
+
+-- 7) Setelah S2 (migration 0004): RPC hit_rate_limit tidak boleh bisa
+--    dieksekusi anon — hanya service role.
+select has_function_privilege('anon', 'public.hit_rate_limit(text, integer)', 'execute') = false
+  as rate_limit_rpc_tidak_publik;

@@ -49,6 +49,13 @@ export class MockPaymentProvider implements PaymentProvider {
 		return 'MENUNGGU';
 	}
 
+	/**
+	 * R7 — PERINGATAN: mock ini SENGAJA melewati verifikasi signature
+	 * (parameter signature diabaikan, payload dipercaya mentah) karena tidak
+	 * ada provider nyata di M1. Adapter Midtrans (M5) WAJIB memverifikasi
+	 * signature notifikasi dan melempar error bila tidak sah, sesuai kontrak
+	 * interface PaymentProvider di atas — JANGAN meniru perilaku mock ini.
+	 */
 	async parseNotification(payload: unknown): Promise<{
 		providerOrderId: string;
 		status: ProviderNotificationStatus;

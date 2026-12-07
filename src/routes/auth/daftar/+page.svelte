@@ -18,6 +18,16 @@
 	{:else}
 		<form method="POST" class="flex flex-col gap-3">
 			<label class="flex flex-col gap-1 text-sm">
+				Nama
+				<input
+					class="rounded border px-3 py-2"
+					type="text"
+					name="nama"
+					required
+					autocomplete="name"
+				/>
+			</label>
+			<label class="flex flex-col gap-1 text-sm">
 				Email
 				<input
 					class="rounded border px-3 py-2"

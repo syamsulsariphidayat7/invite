@@ -50,7 +50,9 @@ const rateLimitHandle: Handle = async ({ event, resolve }) => {
 	const { pathname, searchParams } = event.url;
 	const ip = clientIp(event.request);
 
-	if (pathname.startsWith('/auth/')) {
+	// R6: scope auth hanya untuk POST (aksi login/daftar/dll) — navigasi GET
+	// ke halaman auth tidak dihitung, refresh halaman tidak boleh memblokir user.
+	if (pathname.startsWith('/auth/') && event.request.method === 'POST') {
 		await enforceRateLimit('auth', ip);
 	}
 	if (searchParams.has('to')) {

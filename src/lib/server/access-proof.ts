@@ -12,8 +12,8 @@ export function accessProofCookieName(invitationId: string): string {
 }
 
 function sign(invitationId: string): string {
-	const secret = env.ACCESS_PROOF_SECRET;
-	if (!secret) throw new Error('ACCESS_PROOF_SECRET belum diatur.');
+	const secret = env.ACCESS_CODE_SESSION_SECRET;
+	if (!secret) throw new Error('ACCESS_CODE_SESSION_SECRET belum diatur.');
 	return createHmac('sha256', secret).update(invitationId).digest('hex');
 }
 

@@ -8,7 +8,10 @@ import type { RequestHandler } from './$types';
  */
 export const GET: RequestHandler = async ({ url, locals }) => {
 	const code = url.searchParams.get('code');
-	const next = url.searchParams.get('next') ?? '/dashboard';
+	// R1: `next` hanya boleh path relatif — nilai lain (URL absolut, '//host')
+	// ditolak agar callback tidak jadi open redirect.
+	const rawNext = url.searchParams.get('next') ?? '/dashboard';
+	const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/dashboard';
 	if (code) {
 		const { error } = await locals.supabase.auth.exchangeCodeForSession(code);
 		if (!error) throw redirect(303, next);

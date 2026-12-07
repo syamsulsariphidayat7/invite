@@ -26,6 +26,11 @@ describe('computeExpiresAt', () => {
 	it('Premium: null (selamanya)', () => {
 		expect(computeExpiresAt(publish, sesiTerakhir, true)).toBeNull();
 	});
+
+	it('R3 — tanpa sesi (lastSession null): jatuh ke publish + 12 bulan', () => {
+		expect(computeExpiresAt(publish, null, false)?.toISOString()).toBe('2027-01-10T00:00:00.000Z');
+		expect(computeExpiresAt(publish, null, true)).toBeNull();
+	});
 });
 
 describe('determineLifecycle', () => {
@@ -80,6 +85,45 @@ describe('determineLifecycle', () => {
 		expect(
 			determineLifecycle({ now, publishedAt: publish, lastSession: sesiTerakhir, expiresAt: null })
 		).toBe('AKTIF-TERKUNCI');
+	});
+
+	it('R3 — tanpa sesi (lastSession null): tidak pernah AKTIF-TERKUNCI, alur murni dari expiresAt', () => {
+		const expiresTanpaSesi = computeExpiresAt(publish, null, false)!;
+		// Jauh sebelum kedaluwarsa: tetap AKTIF-EDIT (tidak ada sesi → tidak ada kunci edit).
+		expect(
+			determineLifecycle({
+				now: new Date('2026-08-01T00:00:00Z'),
+				publishedAt: publish,
+				lastSession: null,
+				expiresAt: expiresTanpaSesi
+			})
+		).toBe('AKTIF-EDIT');
+		// Lewat expiresAt → TENGGANG; lewat masa tenggang → NONAKTIF.
+		expect(
+			determineLifecycle({
+				now: new Date(expiresTanpaSesi.getTime() + 24 * 3600 * 1000),
+				publishedAt: publish,
+				lastSession: null,
+				expiresAt: expiresTanpaSesi
+			})
+		).toBe('TENGGANG');
+		expect(
+			determineLifecycle({
+				now: new Date(expiresTanpaSesi.getTime() + 31 * 24 * 3600 * 1000),
+				publishedAt: publish,
+				lastSession: null,
+				expiresAt: expiresTanpaSesi
+			})
+		).toBe('NONAKTIF');
+		// Premium tanpa sesi: selamanya AKTIF-EDIT.
+		expect(
+			determineLifecycle({
+				now: new Date('2040-01-01T00:00:00Z'),
+				publishedAt: publish,
+				lastSession: null,
+				expiresAt: null
+			})
+		).toBe('AKTIF-EDIT');
 	});
 
 	it('KASUS TEPI amendemen 8 Des: masa aktif berakhir tepat saat terkunci dimulai → langsung TENGGANG', () => {
