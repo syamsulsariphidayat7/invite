@@ -1,0 +1,32 @@
+# Konfigurasi Supabase lokal untuk Invite.
+# Jalankan: supabase start && supabase db reset
+project_id = "invite"
+
+[api]
+port = 54321
+schemas = ["public", "storage", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/auth/callback"]
+enable_signup = true
+
+# Verifikasi email wajib untuk akun email+password (gerbang bertahap di aplikasi).
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true
+
+# Google OAuth: isi client_id/secret lewat env saat mengaktifkan.
+# Identity linking: aktifkan "Link identity with same email" di pengaturan Auth
+# agar login Google dengan email yang sama menaut ke akun yang sama (bukan akun dobel).
+[auth.external.google]
+enabled = false
+client_id = ""
+secret = ""
