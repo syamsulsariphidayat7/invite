@@ -19,11 +19,19 @@ export const load: PageServerLoad = async ({ params, url, request }) => {
 	const supabase = getServiceClient();
 	const { data: invitation } = await supabase
 		.from('undangan')
-		.select('id, slug, judul_internal, status_publikasi, privacy_mode, access_code_hash')
+		.select(
+			'id, slug, judul_internal, status_publikasi, status_masa_aktif, privacy_mode, access_code_hash'
+		)
 		.eq('slug', params.slug)
 		.single();
 
-	if (!invitation || invitation.status_publikasi !== 'TERBIT') {
+	// S4 (audit ulang): undangan NONAKTIF tidak tayang publik — 404 sama seperti
+	// belum terbit. TENGGANG tetap tayang (glosarium PLAN.md Bagian 6).
+	if (
+		!invitation ||
+		invitation.status_publikasi !== 'TERBIT' ||
+		invitation.status_masa_aktif === 'NONAKTIF'
+	) {
 		throw error(404, 'Undangan tidak ditemukan.');
 	}
 

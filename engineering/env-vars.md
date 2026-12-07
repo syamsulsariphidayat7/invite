@@ -1,6 +1,6 @@
 # Environment Variables — Invite
 
-> **Derived spec — sumber keputusan: PLAN.md Bagian 3, 4, 6.** Penamaan variabel di dokumen ini adalah **[KEPUTUSAN BARU]** (ADR-005). Tidak ada nilai asli di dokumen ini — nilai diisi lewat `.env.local` (dev) dan Environment Variables Vercel (production). Service key Supabase **khusus server**, tidak pernah terekspos ke browser.
+> **Derived spec — sumber keputusan: PLAN.md Bagian 3, 4, 6.** Penamaan variabel di dokumen ini adalah **[KEPUTUSAN BARU]** (ADR-005). Tidak ada nilai asli di dokumen ini — nilai diisi lewat `.env` (dev) dan Environment Variables Vercel (production). Service key Supabase **khusus server**, tidak pernah terekspos ke browser.
 
 ## Supabase
 

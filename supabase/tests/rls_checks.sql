@@ -46,3 +46,19 @@ where tablename = 'undangan' and 'anon' = any(roles);
 select has_function_privilege('anon', 'public.hit_rate_limit(text, integer)', 'execute') = false
   and has_function_privilege('authenticated', 'public.hit_rate_limit(text, integer)', 'execute') = false
   as rate_limit_rpc_tidak_publik;
+
+-- 8) Setelah 0006: fungsi job berkala tidak boleh bisa dieksekusi
+--    anon/authenticated — hanya pg_cron (postgres) yang memicunya. Helper RLS
+--    (is_admin, owns_invitation, invitation_sections_public, owns_rsvp) TIDAK
+--    termasuk cek ini karena policy memang membutuhkannya executable.
+select has_function_privilege('anon', 'public.transition_lifecycles()', 'execute') = false
+  and has_function_privilege('authenticated', 'public.transition_lifecycles()', 'execute') = false
+  and has_function_privilege('anon', 'public.expire_upload_reservations()', 'execute') = false
+  and has_function_privilege('authenticated', 'public.expire_upload_reservations()', 'execute') = false
+  and has_function_privilege('anon', 'public.cleanup_orphan_media()', 'execute') = false
+  and has_function_privilege('authenticated', 'public.cleanup_orphan_media()', 'execute') = false
+  and has_function_privilege('anon', 'public.cleanup_inactive_drafts()', 'execute') = false
+  and has_function_privilege('authenticated', 'public.cleanup_inactive_drafts()', 'execute') = false
+  and has_function_privilege('anon', 'public.apply_retention()', 'execute') = false
+  and has_function_privilege('authenticated', 'public.apply_retention()', 'execute') = false
+  as job_functions_tidak_publik;
