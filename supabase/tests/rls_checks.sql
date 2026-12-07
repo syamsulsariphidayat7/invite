@@ -19,13 +19,16 @@ select count(*) = 0 as privacy_mode_absen_dari_policy
 from pg_policies
 where coalesce(qual, '') ilike '%privacy_mode%' or coalesce(with_check, '') ilike '%privacy_mode%';
 
--- 4) Policy publik invitation_sections harus menyebut access_code_hash.
-select count(*) > 0 as policy_seksi_menyebut_access_code
-from pg_policies
-where tablename = 'invitation_sections'
-  and coalesce(qual, '') ilike '%access_code_hash%';
+-- 4) Policy publik invitation_sections memakai helper invitation_sections_public(),
+--    dan isi helper itu harus memeriksa access_code_hash IS NULL (satu-satunya
+--    pemblokir data seksi). Cek ke badan fungsi, bukan ke teks policy.
+select prosrc ilike '%access_code_hash is null%' as policy_seksi_menyebut_access_code
+from pg_proc
+where proname = 'invitation_sections_public';
 
 -- 5) rate_limit_hits tidak punya policy untuk anon/authenticated.
+--    Kurung wajib: AND mengikat lebih kuat dari OR.
 select count(*) = 0 as rate_limit_tanpa_policy_publik
 from pg_policies
-where tablename = 'rate_limit_hits' and 'anon' = any(roles) or 'authenticated' = any(roles);
+where tablename = 'rate_limit_hits'
+  and ('anon' = any(roles) or 'authenticated' = any(roles));
