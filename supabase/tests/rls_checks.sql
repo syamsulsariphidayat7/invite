@@ -39,7 +39,10 @@ select count(*) = 0 as undangan_tanpa_policy_anon
 from pg_policies
 where tablename = 'undangan' and 'anon' = any(roles);
 
--- 7) Setelah S2 (migration 0004): RPC hit_rate_limit tidak boleh bisa
---    dieksekusi anon — hanya service role.
+-- 7) Setelah S2 (migration 0004 + 0005): RPC hit_rate_limit tidak boleh bisa
+--    dieksekusi anon/authenticated — hanya service role. (0005 mencabut grant
+--    langsung ke anon/authenticated dari default privileges Supabase; revoke
+--    PUBLIC di 0004 saja terbukti tidak cukup.)
 select has_function_privilege('anon', 'public.hit_rate_limit(text, integer)', 'execute') = false
+  and has_function_privilege('authenticated', 'public.hit_rate_limit(text, integer)', 'execute') = false
   as rate_limit_rpc_tidak_publik;
